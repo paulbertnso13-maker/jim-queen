@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Quiz Jim Queen</title>
+<meta name="claude:search" content="Quiz de dix questions à choix multiple sur le film d’animation Jim Queen à la recherche de la Chloroqueer. Chaque joueur entre son pseudo, répond du plus simple au plus difficile, puis un classement départage par score puis par rapidité. Ambiance soirée film, thème sombre et rose.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff7fb;--card:#ffffff;--tx:#2a1030;--mut:#7a5a82;--pk:#d6247f;--pk2:#ff7ab8;--ok:#1a9a5a;--ko:#d23a3a;--bd:#f0cfe3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17081f;--card:#241032;--tx:#fbeaf5;--mut:#c49bd0;--pk:#ff4fa3;--pk2:#ff9bcb;--ok:#4fd88f;--ko:#ff7a7a;--bd:#4a2160;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17081f;--card:#241032;--tx:#fbeaf5;--mut:#c49bd0;--pk:#ff4fa3;--pk2:#ff9bcb;--ok:#4fd88f;--ko:#ff7a7a;--bd:#4a2160;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:28px;margin:8px 0 4px;line-height:1.15}
+h1 span{color:var(--pk)}
+h2{font-size:20px;margin:0 0 12px}
+p{margin:6px 0}
+.mut{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;margin:14px 0}
+input[type=text],textarea{width:100%;font:inherit;padding:12px;border-radius:12px;border:2px solid var(--bd);background:var(--bg);color:var(--tx)}
+textarea{min-height:110px}
+input:focus,textarea:focus{outline:none;border-color:var(--pk)}
+button{font:inherit;cursor:pointer}
+.btn{display:block;width:100%;margin-top:12px;padding:13px;border:0;border-radius:12px;background:var(--pk);color:#fff;font-weight:700}
+.btn.sec{background:transparent;color:var(--pk);border:2px solid var(--pk)}
+.btn:disabled{opacity:.5;cursor:default}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:13px 14px;border-radius:12px;border:2px solid var(--bd);background:var(--bg);color:var(--tx)}
+.opt:hover{border-color:var(--pk)}
+.bar{height:8px;background:var(--bd);border-radius:8px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pk),var(--pk2));transition:width .3s}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.lvl{font-size:12px;font-weight:700;color:var(--pk);text-transform:uppercase;letter-spacing:.05em}
+.big{font-size:44px;font-weight:800;color:var(--pk);margin:0;line-height:1}
+.board{width:100%;border-collapse:collapse;font-size:15px}
+.board td,.board th{padding:8px 6px;border-bottom:1px solid var(--bd);text-align:left}
+.board th{font-size:12px;color:var(--mut);text-transform:uppercase}
+.board td.n{font-weight:700;width:36px}
+.board tr.me{background:color-mix(in srgb,var(--pk) 14%,transparent);font-weight:700}
+.ok{color:var(--ok)}.ko{color:var(--ko)}
+.rev{padding:8px 0;border-bottom:1px solid var(--bd);font-size:15px}
+.code{word-break:break-all;font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--bg);border:1px dashed var(--bd);border-radius:10px;padding:10px;margin-top:8px}
+.hide{display:none}
+.link{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:13px;margin-top:14px;padding:0}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// ====== QUESTIONS : la bonne réponse est toujours la 1re de la liste (l’ordre est mélangé à l’affichage) ======
+var QUESTIONS=[
+ {q:"Dans quelle ville se déroule l’histoire ?",a:["Paris","Lyon","Marseille","Bruxelles"]},
+ {q:"De quoi Jim est-il obsédé ?",a:["Ses abdos","Sa collection de baskets","Son chien","Sa carrière de chanteur"]},
+ {q:"Quel est le nom de famille de Jim ?",a:["Parfait","Charmant","Fabuleux","Royal"]},
+ {q:"Que provoque le virus qui se propage ?",a:["Il transforme les hommes gays en hétérosexuels","Il transforme les gens en zombies","Il rend tout le monde invisible","Il fait perdre la voix"]},
+ {q:"Comment s’appelle la marraine drag queen de Lucien ?",a:["Glamydia","Cléopâtre","Paillette","Miss Gaga"]},
+ {q:"Quel type de film est Jim Queen ?",a:["Une comédie d’animation pour adultes","Un documentaire","Un film d’horreur en prises de vues réelles","Un dessin animé pour les tout-petits"]},
+ {q:"De quel mouvement Glamydia est-elle une figure ?",a:["Les Sœurs de la Perpétuelle Indulgence","L’Ordre de Malte","La Légion d’honneur","La Brigade des Drags"]},
+ {q:"Quelle chanson Disney est détournée dans le film ?",a:["« Partir là-bas » (La Petite Sirène)","« Libérée, délivrée » (La Reine des neiges)","« Hakuna Matata » (Le Roi Lion)","« Je veux y croire » (La Belle et la Bête)"]},
+ {q:"Quel studio français a produit le film ?",a:["Bobbypills","Illumination","Folimage","Ankama"]},
+ {q:"Dans quelle section du Festival de Cannes 2026 le film a-t-il été présenté ?",a:["Séance de Minuit","Un Certain Regard","La Quinzaine des cinéastes","La Semaine de la Critique"]}
+];
+var LEVELS=["Facile","Facile","Facile","Facile","Moyen","Moyen","Moyen","Difficile","Difficile","Expert"];
+// =====================================================================================================
+var app=document.getElementById('app');
+var S={pseudo:'',i:0,order:[],ans:[],t0:0,ms:0,score:0,result:null,room:null,manual:[]};
+function h(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function clear(){app.textContent=''}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function fmt(ms){return (ms/1000).toFixed(2).replace('.',',')+' s'}
+function b64e(s){return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return decodeURIComponent(escape(atob(s)))}
+function makeCode(r){return 'JQ-'+b64e(r.n+'|'+r.s+'|'+r.t)}
+function parseCodes(txt){var out=[],m=(txt||'').match(/JQ-[A-Za-z0-9_-]+/g)||[];m.forEach(function(c){try{var p=b64d(c.slice(3)).split('|');var t=+p.pop(),s=+p.pop(),n=p.join('|');if(n&&s>=0&&s<=QUESTIONS.length&&t>0)out.push({n:n.slice(0,20),s:s,t:t})}catch(e){}});return out}
+function rankList(list){var seen={},u=[];list.forEach(function(r){var k=r.n+'|'+r.s+'|'+Math.round(r.t);if(!seen[k]){seen[k]=1;u.push(r)}});u.sort(function(a,b){return b.s-a.s||a.t-b.t});return u}
+function roomResults(){var out=[];if(!S.room)return out;try{S.room.peers().forEach(function(p){var j=p.presence&&p.presence.jq;if(j&&typeof j.n==='string'&&typeof j.s==='number'&&typeof j.t==='number'&&j.s>=0&&j.s<=QUESTIONS.length&&j.t>0)out.push({n:j.n.slice(0,20),s:Math.floor(j.s),t:j.t,me:p.isMe})})}catch(e){}return out}
+function allResults(){var l=[];if(S.result)l.push({n:S.result.n,s:S.result.s,t:S.result.t,me:true});return rankList(l.concat(roomResults(),S.manual))}
+function board(box){
+  box.textContent='';var list=allResults();
+  if(!list.length){box.appendChild(h('p','mut','Aucun résultat pour l’instant.'));return}
+  var tb=h('table','board'),th=h('tr');['#','Pseudo','Score','Temps'].forEach(function(x){th.appendChild(h('th',null,x))});tb.appendChild(th);
+  list.forEach(function(r,i){var tr=h('tr',(S.result&&r.n===S.result.n&&r.s===S.result.s&&Math.round(r.t)===Math.round(S.result.t))?'me':'');
+    tr.appendChild(h('td','n',(i==0?'🥇':i==1?'🥈':i==2?'🥉':String(i+1))));tr.appendChild(h('td',null,r.n));tr.appendChild(h('td',null,r.s+'/'+QUESTIONS.length));tr.appendChild(h('td',null,fmt(r.t)));tb.appendChild(tr)});
+  box.appendChild(tb)}
+function home(){
+  clear();
+  app.appendChild(h('div','lvl','Watch party'));
+  var t=h('h1');t.appendChild(document.createTextNode('Quiz '));var sp=h('span',null,'Jim Queen');t.appendChild(sp);app.appendChild(t);
+  app.appendChild(h('p','mut','10 questions, du plus simple au plus difficile. En cas d’égalité, la rapidité départage.'));
+  var c=h('div','card');c.appendChild(h('h2',null,'Ton pseudo'));
+  var inp=h('input');inp.type='text';inp.maxLength=20;inp.placeholder='Ex. : DragQueen42';inp.autocomplete='off';c.appendChild(inp);
+  var b=h('button','btn','C’est parti !');c.appendChild(b);app.appendChild(c);
+  b.onclick=function(){var v=inp.value.trim();if(!v){inp.focus();return}S.pseudo=v;start()};
+  inp.onkeydown=function(e){if(e.key==='Enter')b.click()};
+  var hb=h('button','link','Mode animateur');hb.onclick=hostMode;app.appendChild(hb)}
+function start(){S.i=0;S.ans=[];S.ms=0;S.score=0;S.order=QUESTIONS.map(function(q){return shuffle(q.a.map(function(_,i){return i}))});show()}
+function show(){
+  clear();var q=QUESTIONS[S.i];
+  var top=h('div','row');top.appendChild(h('span','lvl',LEVELS[S.i]));top.appendChild(h('span','mut','Question '+(S.i+1)+' / '+QUESTIONS.length));app.appendChild(top);
+  var bar=h('div','bar'),fi=h('i');fi.style.width=(S.i/QUESTIONS.length*100)+'%';bar.appendChild(fi);app.appendChild(bar);
+  var c=h('div','card');c.appendChild(h('h2',null,q.q));
+  S.order[S.i].forEach(function(idx){var b=h('button','opt',q.a[idx]);b.onclick=function(){answer(idx)};c.appendChild(b)});
+  app.appendChild(c);S.t0=performance.now()}
+function answer(idx){
+  var dt=performance.now()-S.t0;S.ms+=dt;S.ans.push(idx);if(idx===0)S.score++;
+  S.i++;if(S.i<QUESTIONS.length)show();else finish()}
+function finish(){
+  S.result={n:S.pseudo,s:S.score,t:Math.round(S.ms)};
+  try{localStorage.setItem('jq_result',JSON.stringify(S.result))}catch(e){}
+  if(S.room){try{S.room.presence({jq:{n:S.result.n,s:S.result.s,t:S.result.t}}).catch(function(){})}catch(e){}}
+  end()}
+function end(){
+  clear();var r=S.result;
+  app.appendChild(h('div','lvl','Terminé, '+r.n+' !'));
+  var c=h('div','card');c.appendChild(h('p','big',r.s+'/'+QUESTIONS.length));c.appendChild(h('p','mut','en '+fmt(r.t)));app.appendChild(c);
+  var c2=h('div','card');c2.appendChild(h('h2',null,'Classement'));var box=h('div');c2.appendChild(box);board(box);S.boxEnd=box;
+  c2.appendChild(h('p','mut','Si le classement ne montre que toi, envoie ton code résultat dans le salon : l’animateur le colle dans son mode animateur.'));
+  var code=h('div','code',makeCode(r));c2.appendChild(code);
+  var cp=h('button','btn sec','Copier mon code');cp.onclick=function(){try{navigator.clipboard.writeText(code.textContent).then(function(){cp.textContent='Copié ✔'})}catch(e){cp.textContent='Sélectionne et copie le code ci-dessus'}};c2.appendChild(cp);
+  app.appendChild(c2);
+  if(S.ans.length===QUESTIONS.length){
+    var c3=h('div','card');c3.appendChild(h('h2',null,'Correction'));
+    QUESTIONS.forEach(function(q,i){var d=h('div','rev');var ok=S.ans[i]===0;d.appendChild(h('div',ok?'ok':'ko',(ok?'✔ ':'✘ ')+(i+1)+'. '+q.q));d.appendChild(h('div','mut','Bonne réponse : '+q.a[0]));c3.appendChild(d)});
+    app.appendChild(c3)}
+  var hb=h('button','link','Mode animateur');hb.onclick=hostMode;app.appendChild(hb)}
+function hostMode(){
+  clear();app.appendChild(h('div','lvl','Mode animateur'));app.appendChild(h('h1',null,'Classement général'));
+  var c=h('div','card');c.appendChild(h('p','mut','Colle ici les codes résultat reçus (un par ligne ou en vrac dans un message) :'));
+  var ta=h('textarea');ta.placeholder='JQ-...';c.appendChild(ta);
+  var b=h('button','btn','Mettre à jour le classement');c.appendChild(b);app.appendChild(c);
+  var c2=h('div','card');var box=h('div');c2.appendChild(box);app.appendChild(c2);S.boxHost=box;
+  b.onclick=function(){S.manual=parseCodes(ta.value);board(box)};board(box);
+  var rs=h('button','link','Effacer mon résultat local (pour tester)');rs.onclick=function(){try{localStorage.removeItem('jq_result')}catch(e){}S.result=null;S.manual=[];home()};
+  var bk=h('button','btn sec','Retour');bk.onclick=function(){S.result?end():home()};app.appendChild(bk);app.appendChild(rs)}
+// Reprise si déjà joué sur cet appareil
+try{var sv=localStorage.getItem('jq_result');if(sv){var o=JSON.parse(sv);if(o&&o.n&&typeof o.s==='number'&&typeof o.t==='number'){S.result={n:String(o.n).slice(0,20),s:o.s,t:o.t};S.pseudo=S.result.n}}}catch(e){}
+if(S.result)end();else home();
+// Classement en direct si le salon est disponible
+try{claude.use('room').then(function(room){if(!room)return;S.room=room;
+  if(S.result){try{room.presence({jq:{n:S.result.n,s:S.result.s,t:S.result.t}}).catch(function(){})}catch(e){}}
+  room.onPeers(function(){if(S.boxEnd&&S.boxEnd.isConnected)board(S.boxEnd);if(S.boxHost&&S.boxHost.isConnected)board(S.boxHost)})}).catch(function(){})}catch(e){}
+</script>
+</body>
+</html>
